@@ -143,3 +143,6 @@ Skipped: GPS collars, pet sitting, shopping.
 ## Landing pass, 2026-10-30
 
 ## Ingested 2026-11-13
+
+## Ingested 2026-11-16
+- [ ] (Note "Sighting") Why is Apple rejecting the iOS counterpart?
