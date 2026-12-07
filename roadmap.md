@@ -146,3 +146,6 @@ Skipped: GPS collars, pet sitting, shopping.
 
 ## Ingested 2026-11-16
 - [ ] (Note "Sighting") Why is Apple rejecting the iOS counterpart?
+
+## Ingested 2026-12-07
+- [ ] (Note "Sighting") Facebook group, link only: https://www.facebook.com/share/g/1MgiweKupn/?mibextid=wwXIfr (Q: post Sighting there, or use it as a source?)
