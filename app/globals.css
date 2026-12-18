@@ -7,14 +7,14 @@
   --btn: #e06a0a;             /* solid buttons, dark label */
   --btn-ink: #1a1a1a;
   --ring: color-mix(in srgb, var(--accent) 30%, transparent);
-  --bg: #fdfdfd;
-  --bg2: #f4f3f1;
-  --surface: #f4f3f1;
-  --line: #e0ded9;
+  --bg: #ffffff;
+  --bg2: #f5f5f7;
+  --surface: #f5f5f7;
+  --line: #e3e5e9;
   --border: var(--line);
   --text: #1a1a1a;
-  --text2: #5f5c57;
-  --text3: #8c8983;
+  --text2: #5f6368;
+  --text3: #868b92;
   --lost: #ffffff; --lost-bg: #c9302c;
   --found: #ffffff; --found-bg: #2f8a4e;
   --clay: var(--btn); --clay-deep: var(--accent);
@@ -32,13 +32,13 @@
     --accent: #ff9a4a;
     --btn: #e06a0a;
     --btn-ink: #1a1a1a;
-    --bg: #121110;
-    --bg2: #1c1b19;
-    --surface: #1c1b19;
-    --line: #302e2a;
-    --text: #f3f1ed;
-    --text2: #a8a49c;
-    --text3: #6f6b64;
+    --bg: #0f1012;
+    --bg2: #1b1c1f;
+    --surface: #1b1c1f;
+    --line: #2d2f34;
+    --text: #f5f5f7;
+    --text2: #a1a5ad;
+    --text3: #6d717a;
     --lost-bg: #c9302c; /* #d9534f was 4:1 under the white tag text */
     --err: #ff8a80;     /* error text sits on the dark page, so it needs the lighter red */
     --found-bg: #3a9d5d;
@@ -96,7 +96,7 @@ h1 { letter-spacing: -.01em; }
 .pet:hover { transform: translateY(-2px); }
 .pet > a { color: var(--text); display: flex; flex-direction: column; flex: 1; }
 .pet > a:hover { text-decoration: none; }
-.pet .ph { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; background: color-mix(in srgb, var(--btn) 10%, var(--bg2)); display: flex; align-items: center; justify-content: center; color: color-mix(in srgb, var(--btn) 45%, transparent); }
+.pet .ph { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; background: var(--bg2); display: flex; align-items: center; justify-content: center; color: color-mix(in srgb, var(--btn) 60%, transparent); }
 .pet .body { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
 .pet .name { font-size: 20px; line-height: 28px; font-weight: 700; }
 .pet .name::first-letter { text-transform: uppercase; }

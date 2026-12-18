@@ -14,14 +14,15 @@ export const metadata: Metadata = {
     title: "Sighting",
     description: "Post and find lost or found pets in your area",
     url: "https://sighting.jaybulb.com",
+    images: [{ url: "/landing/og.jpg", width: 1200, height: 630 }],
   },
   twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fdfdfd" },
-    { media: "(prefers-color-scheme: dark)", color: "#121110" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1012" },
   ],
 };
 

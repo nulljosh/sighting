@@ -46,7 +46,7 @@ function ListingDetailInner() {
       <div className="no-print" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
         <Link href="/board">&larr; Back to the board</Link>
         <span style={{ display: "flex", gap: 16, alignItems: "center" }}>
-          <a href={`mailto:trommatic@icloud.com?subject=${encodeURIComponent(`Sighting report: ${listing.id}`)}&body=${encodeURIComponent(`What is wrong with this post?\n\nhttps://sighting.jaybulb.com/listing?id=${listing.id}`)}`}>Report</a>
+          <a href={`mailto:info@jaybulb.com?subject=${encodeURIComponent(`Sighting report: ${listing.id}`)}&body=${encodeURIComponent(`What is wrong with this post?\n\nhttps://sighting.jaybulb.com/listing?id=${listing.id}`)}`}>Report</a>
           <button onClick={() => window.print()}>Print poster</button>
         </span>
       </div>

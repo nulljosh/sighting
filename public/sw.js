@@ -1,6 +1,6 @@
 // ponytail: network-first for pages, cache-first for the hashed assets they name.
 // Bump CACHE to evict everything a previous version stored.
-const CACHE = "homeward-v3";
+const CACHE = "homeward-v4";
 const FILES = ["/", "/manifest.webmanifest"];
 
 self.addEventListener("install", e => {
