@@ -98,7 +98,8 @@ final class Account {
     func finish(_ result: Result<ASAuthorization, Error>) async -> Bool {
         switch result {
         case .failure(let e):
-            if (e as? ASAuthorizationError)?.code != .canceled { error = e.localizedDescription }
+            // Apple's own text is only an error number, often because the device has no Apple Account. App Review rejected Kernel over it.
+            if (e as? ASAuthorizationError)?.code != .canceled { error = "Sign in with Apple isn't available on this device right now. Use email instead." }
             return false
         case .success(let auth):
             guard let c = auth.credential as? ASAuthorizationAppleIDCredential, let t = c.identityToken,
