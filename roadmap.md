@@ -152,3 +152,6 @@ Skipped: GPS collars, pet sitting, shopping.
 
 ## Ingested 2026-12-17
 - [ ] (Note "Scrounger and sighting") App names only, no detail. Question: what was wanted?
+
+## Ingested 2026-12-19
+- [ ] (Note "Sighting") Landing page refresh.
