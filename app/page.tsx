@@ -120,8 +120,8 @@ export default function Landing() {
               <p>Posting gives you a private link. Use it to mark them home.</p>
             </article>
             <article className="tile">
-              <h3>An email when it’s close.</h3>
-              <p>Say where you live and hear about new posts nearby.</p>
+              <h3>Happy endings, kept.</h3>
+              <p>Mark a pet home and it moves to the Reunited tab, so the good news stays on the board.</p>
             </article>
             <article className="tile acc">
               <h3>On your Mac, too.</h3>
