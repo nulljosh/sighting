@@ -148,7 +148,7 @@ Skipped: GPS collars, pet sitting, shopping.
 - [ ] (Note "Sighting") Why is Apple rejecting the iOS counterpart?
 
 ## Ingested 2026-12-07
-- [ ] (Note "Sighting") Facebook group, link only: https://www.facebook.com/share/g/1MgiweKupn/?mibextid=wwXIfr (Q: post Sighting there, or use it as a source?)
+- (Note "Sighting") Facebook group, link only: https://www.facebook.com/share/g/1MgiweKupn/?mibextid=wwXIfr (Q: post Sighting there, or use it as a source?) Decision: use it as a source only. Do not post Sighting to the group from this repo; any post there is a manual step for the owner.
 
 ## Ingested 2026-12-17
 - [ ] (Note "Scrounger and sighting") App names only, no detail. Question: what was wanted?
