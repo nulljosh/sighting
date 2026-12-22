@@ -19,7 +19,7 @@ CLI (TUI): reads listings from Supabase PostgREST directly, outputs as cards.
 | File | What it owns |
 |---|---|
 | `app/layout.tsx` | Root layout: metadata, font imports, WebMCP registration, share button |
-| `app/page.tsx` | Landing: hero wall of recent posts (intersection observer for reveal animation), features, install |
+| `app/page.tsx` | Landing: pill nav, painted hero, live "still out there" cards from the board, screenshot tiles, closing card |
 | `app/board/page.tsx` | Listings board: filter by lost/found, search by name/location, mark resolved, link to detail |
 | `app/listing/page.tsx` | Listing detail: photo, map, full metadata (species, sex, reward, etc), contact link, mark resolved button |
 | `app/listing/edit/page.tsx` | Token-gated resolve: confirm and mark resolved, triggers email notification |
@@ -33,7 +33,7 @@ CLI (TUI): reads listings from Supabase PostgREST directly, outputs as cards.
 | `lib/OAuthButtons.tsx` | OAuth button group: Apple, Google, GitHub |
 | `lib/webmcp.tsx` | WebMCP tool registration for agents to search listings and resolve posts |
 | `app/globals.css` | Global CSS: imports portfolio tokens and Tailwind, theme variables |
-| `app/landing.css` | Landing page styles: hero wall, features cards, accent colors |
+| `app/landing.css` | Landing page styles: pill nav, hero card, live pet cards, screenshot tiles, closing card, accent colors |
 | `public/sw.js` | Service worker: network-first for pages, cache-first for hashed assets |
 | `ios/Sighting/SightingApp.swift` | SwiftUI app entry: window group, commands (share app link) |
 | `ios/Sighting/AuthView.swift` | Auth sheet: email/password, Apple/Google OAuth (with SHA256 nonce), password reset, account deletion |
