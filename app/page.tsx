@@ -93,7 +93,7 @@ export default function Landing() {
           <div className="tiles">
             <article className="tile w4">
               <h3>A board, not a feed.</h3>
-              <p>Split lost from found. Search by name, colour, tag number or street. Nothing scrolls away.</p>
+              <p>Split lost from found. Search by name, species, colour or street. Nothing scrolls away.</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <div className="shot"><img src="/landing/board.webp" alt="The Sighting board: cards for lost pets, with search and filters" width={1280} height={720} loading="lazy" /></div>
             </article>
@@ -114,6 +114,11 @@ export default function Landing() {
               <p>Open the map and every pin is a post, so someone two streets over sees it first.</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <div className="shot"><img src="/landing/map.webp" alt="The board as a map, with a pin for each pet" width={1280} height={720} loading="lazy" /></div>
+            </article>
+            <article className="tile w6">
+              <h3>Hear about it first.</h3>
+              <p>Give the board your street and city, and get an email when a pet is posted near you.</p>
+              <p className="big"><Link href="/board">Turn on alerts</Link></p>
             </article>
             <article className="tile">
               <h3>Only you can close it.</h3>
