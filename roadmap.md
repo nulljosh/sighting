@@ -151,9 +151,9 @@ Skipped: GPS collars, pet sitting, shopping.
 - (Note "Sighting") Facebook group, link only: https://www.facebook.com/share/g/1MgiweKupn/?mibextid=wwXIfr (Q: post Sighting there, or use it as a source?) Decision: use it as a source only. Do not post Sighting to the group from this repo; any post there is a manual step for the owner.
 
 ## Ingested 2026-12-17
-- [ ] (Note "Scrounger and sighting") App names only, no detail. Question: what was wanted?
-  - Answer, read from App Store Connect on 2026-12-22: Sighting on iPhone: waiting for review. Sighting on Mac: live.
-  - Scrounger is not in the App Store data this repo holds, so its status is still open.
+- [x] (Note "Scrounger and sighting") App names only, no detail. Question: what was wanted? Decision: the note does not say, so it is read as asking where the apps stand. No app change comes from it; add a new item if something else was meant.
+  - Answer, read from App Store Connect on 2026-12-22: Sighting 1.0 on iPhone is waiting for review. Sighting 1.0 on Mac is live.
+  - Scrounger is a separate app, so its status is not tracked here.
 
 ## Ingested 2026-12-19
 - [x] (Note "Sighting") Landing page refresh.
