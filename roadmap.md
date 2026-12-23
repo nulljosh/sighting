@@ -152,6 +152,8 @@ Skipped: GPS collars, pet sitting, shopping.
 
 ## Ingested 2026-12-17
 - [ ] (Note "Scrounger and sighting") App names only, no detail. Question: what was wanted?
+  - Answer, read from App Store Connect on 2026-12-22: Sighting on iPhone: waiting for review. Sighting on Mac: live.
+  - Scrounger is not in the App Store data this repo holds, so its status is still open.
 
 ## Ingested 2026-12-19
 - [x] (Note "Sighting") Landing page refresh.
