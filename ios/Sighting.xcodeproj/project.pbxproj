@@ -14,9 +14,11 @@
 		4F23A057A1BF7EACBD16665A /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA59955093DC0E6232C58C0F /* API.swift */; };
 		8BDCF8D081048B83C9358DF6 /* ListingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E8C52E2E1C9AB2684FB4A2 /* ListingDetailView.swift */; };
 		8F4DEE5CBFC8B9A7FAB7D26E /* Sighting.icon in Resources */ = {isa = PBXBuildFile; fileRef = F638B5BE82889F95E4475751 /* Sighting.icon */; };
+		959C7BCA2737019827D3FAC1 /* Poster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AD24B057B93A5403CBE24D2 /* Poster.swift */; };
 		B4136427ABA5FFA1C8673D93 /* PostListingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D18159747055D797E70311 /* PostListingView.swift */; };
 		C108A17A87F6D4706CC6E93A /* SightingApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297E46F7362F0F55A3BCDF2F /* SightingApp.swift */; };
 		C557360BA6817684093B7800 /* Listing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 565962F74070C36AE353DB1B /* Listing.swift */; };
+		F90C221F15A3E0381E0454E5 /* Near.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891E0F8767CC25A79BA8EB87 /* Near.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,7 +27,9 @@
 		565962F74070C36AE353DB1B /* Listing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Listing.swift; sourceTree = "<group>"; };
 		734EC69A32FC5FD702FA9C84 /* AuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthView.swift; sourceTree = "<group>"; };
 		79CAB71F635BCB5BC2B66DBA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7AD24B057B93A5403CBE24D2 /* Poster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Poster.swift; sourceTree = "<group>"; };
 		842D2026C228BB8A274013B7 /* Sighting.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Sighting.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		891E0F8767CC25A79BA8EB87 /* Near.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Near.swift; sourceTree = "<group>"; };
 		9F5485B0A1FDFDEDA13A223B /* ListingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingStore.swift; sourceTree = "<group>"; };
 		AA59955093DC0E6232C58C0F /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
 		CA8E57B2105CB13DF0A5F1CF /* ListingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingsView.swift; sourceTree = "<group>"; };
@@ -55,6 +59,8 @@
 				F8E8C52E2E1C9AB2684FB4A2 /* ListingDetailView.swift */,
 				9F5485B0A1FDFDEDA13A223B /* ListingStore.swift */,
 				CA8E57B2105CB13DF0A5F1CF /* ListingsView.swift */,
+				891E0F8767CC25A79BA8EB87 /* Near.swift */,
+				7AD24B057B93A5403CBE24D2 /* Poster.swift */,
 				F1D18159747055D797E70311 /* PostListingView.swift */,
 				297E46F7362F0F55A3BCDF2F /* SightingApp.swift */,
 			);
@@ -106,7 +112,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					FB8E529F45554471801DEEF9 = {
 						DevelopmentTeam = QMM486NPYC;
@@ -155,7 +161,9 @@
 				8BDCF8D081048B83C9358DF6 /* ListingDetailView.swift in Sources */,
 				42FA397496253456D7DA253E /* ListingStore.swift in Sources */,
 				0A8F4F0F2CBCEA46A4948E78 /* ListingsView.swift in Sources */,
+				F90C221F15A3E0381E0454E5 /* Near.swift in Sources */,
 				B4136427ABA5FFA1C8673D93 /* PostListingView.swift in Sources */,
+				959C7BCA2737019827D3FAC1 /* Poster.swift in Sources */,
 				C108A17A87F6D4706CC6E93A /* SightingApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -240,6 +248,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Sighting;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "To attach a photo of the pet to your listing";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "To show the pets nearest to you, and to fill in the street when you post. Others only see what you post.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "To attach a photo of the pet to your listing";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -248,7 +257,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nulljosh.homeward;
 				PRODUCT_NAME = Sighting;
 				SDKROOT = auto;
@@ -330,6 +339,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Sighting;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "To attach a photo of the pet to your listing";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "To show the pets nearest to you, and to fill in the street when you post. Others only see what you post.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "To attach a photo of the pet to your listing";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -338,7 +348,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.nulljosh.homeward;
 				PRODUCT_NAME = Sighting;
 				SDKROOT = auto;

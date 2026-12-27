@@ -22,7 +22,9 @@ Sighting is a lost and found board for pets. Post a missing animal or one you've
 ## Features
 
 - Post lost or found, with photo and location
-- Browse what's near you
+- Browse what's near you, nearest first
+- Open a lost pet and see the found ones nearby that could be it, and the other way around
+- Print a poster, or send it as a PDF
 - Native apps from one Kotlin Multiplatform codebase in `kmp/`, SwiftUI in `ios/`
 - Web on Cloudflare Pages
 
