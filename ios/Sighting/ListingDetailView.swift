@@ -21,6 +21,11 @@ struct ListingDetailView: View {
                     AsyncImage(url: url) { $0.resizable().scaledToFit() } placeholder: { Color.gray.opacity(0.15) }
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                         .accessibilityLabel("Photo of \(current.title)")
+                        #if os(macOS)
+                        // A tall photo would otherwise fill the window and hide the contact details.
+                        .frame(height: 360)
+                        .frame(maxWidth: .infinity)
+                        #endif
                 }
 
                 HStack {
