@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci && npm test
+      - name: Nearness and matches
+        run: swiftc ios/Sighting/Listing.swift ios/Sighting/Near.swift tests/near/main.swift -o /tmp/near && /tmp/near
 
   docs:
     runs-on: ubuntu-latest

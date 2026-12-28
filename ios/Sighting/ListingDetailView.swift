@@ -6,6 +6,8 @@ struct ListingDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var account = Account.shared
     let listing: Listing
+    var open: (Listing) -> Void = { _ in }
+    @State private var poster: URL?
 
     private var current: Listing {
         store.listings.first { $0.id == listing.id } ?? listing
@@ -50,6 +52,8 @@ struct ListingDetailView: View {
 
                 contact
 
+                matches
+
                 if current.status == .active && (store.token(for: current) != nil || account.isSignedIn) {
                     Button("Mark reunited") {
                         Task { await store.resolve(current) }
@@ -63,6 +67,7 @@ struct ListingDetailView: View {
         .navigationTitle(current.title)
         .toolbar {
             ShareLink(item: current.shareURL, subject: Text("\(current.type.label): \(current.title)"))
+            if let poster { ShareLink(item: poster, preview: SharePreview("Poster")) { Label("Poster", systemImage: "printer") } }
             Menu {
                 if let url = reportURL { Link(destination: url) { Label("Report post", systemImage: "flag") } }
                 Button("Hide post", systemImage: "eye.slash") { store.hide(current, poster: false); dismiss() }
@@ -71,7 +76,13 @@ struct ListingDetailView: View {
                 }
             } label: { Label("More", systemImage: "ellipsis.circle") }
         }
-        .task(id: current.id) { await store.locate([current]) }
+        .task(id: current.id) {
+            poster = nil
+            poster = await Poster.pdf(for: current)
+            await store.locate([current])
+            // Only posts that could match are looked up, since the geocoder is slow.
+            await store.locate(store.listings.filter { $0.status == .active && $0.type != current.type && !Near.words($0.species).isDisjoint(with: Near.words(current.species)) })
+        }
     }
 
     /// Reports go to a person who reads them and removes posts that break the rules within a day.
@@ -80,6 +91,20 @@ struct ListingDetailView: View {
         c?.queryItems = [.init(name: "subject", value: "Sighting report: \(current.id.uuidString.lowercased())"),
                          .init(name: "body", value: "What is wrong with this post?\n\n\(current.shareURL.absoluteString)")]
         return c?.url
+    }
+
+    /// Found pets that could be this lost one, or the other way around.
+    @ViewBuilder
+    private var matches: some View {
+        let all = store.matches(for: current)
+        if !all.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(current.type == .lost ? "Found nearby, could be this pet" : "Lost nearby, could be this pet").font(.headline)
+                ForEach(all) { l in
+                    Button { open(l) } label: { ListingRow(listing: l).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle()) }.buttonStyle(.plain)
+                }
+            }
+        }
     }
 
     @ViewBuilder

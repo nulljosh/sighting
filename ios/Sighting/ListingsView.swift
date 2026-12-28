@@ -6,7 +6,8 @@ struct ListingsView: View {
 
     @State private var board: Board = .all
     @State private var kind: String?
-    @State private var byLastSeen = false
+    @State private var order = Order.newest
+    @State private var lostMe = false
     @State private var showMap = UserDefaults.standard.bool(forKey: "shotMap") // -shotMap YES opens on the map, for store screenshots
     @State private var query = ""
     @State private var selection: Listing?
@@ -14,7 +15,7 @@ struct ListingsView: View {
     @State private var camera: MapCameraPosition = .automatic
 
     private var listings: [Listing] {
-        store.visible(board: board, kind: kind, query: query, byLastSeen: byLastSeen)
+        store.visible(board: board, kind: kind, query: query, order: order)
     }
 
     var body: some View {
@@ -32,6 +33,12 @@ struct ListingsView: View {
                 ForEach(Board.allCases) { Text($0.label).tag($0) }
             }
             .task(id: showMap) { if showMap { await store.locate(listings) } }
+            .task(id: order) {
+                guard order == .nearest else { return }
+                guard await store.findMe() else { order = .newest; lostMe = true; return }
+                await store.locate(listings)
+            }
+            .alert("Sighting can't see where you are", isPresented: $lostMe) { Button("OK") {} } message: { Text("Allow Location for Sighting in Settings, then try again. Others only see what you post.") }
             .refreshable { await store.load() }
             .overlay {
                 if store.listings.isEmpty && !store.loading {
@@ -47,10 +54,7 @@ struct ListingsView: View {
                             Text("Any pet").tag(String?.none)
                             ForEach(store.kinds, id: \.self) { Text($0.capitalized).tag(String?.some($0)) }
                         }
-                        Picker("Sort", selection: $byLastSeen) {
-                            Text("Newest posts").tag(false)
-                            Text("Last seen").tag(true)
-                        }
+                        Picker("Sort", selection: $order) { ForEach(Order.allCases) { Text($0.rawValue).tag($0) } }
                     } label: {
                         Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
                     }
@@ -66,7 +70,7 @@ struct ListingsView: View {
             .navigationSplitViewColumnWidth(min: 300, ideal: 360) // the Mac let it collapse to a sliver
         } detail: {
             if let selection {
-                ListingDetailView(listing: selection)
+                ListingDetailView(listing: selection) { self.selection = $0 }
             } else {
                 ContentUnavailableView("Pick a listing", systemImage: "pawprint")
             }
@@ -124,7 +128,11 @@ struct Pin: View {
     }
 }
 
+/// "850 m", "3.2 km", or miles where people use them.
+func distance(_ km: Double) -> String { Measurement(value: km, unit: UnitLength.kilometers).formatted(.measurement(width: .abbreviated, usage: .road)) }
+
 struct ListingRow: View {
+    @Environment(ListingStore.self) private var store
     let listing: Listing
 
     var body: some View {
@@ -138,7 +146,7 @@ struct ListingRow: View {
                         Text("Reunited").font(.caption2).foregroundStyle(.secondary)
                     }
                 }
-                Text(listing.last_seen_location).font(.subheadline).foregroundStyle(.secondary)
+                Text(([store.km(to: listing).map(distance)].compactMap { $0 } + [listing.last_seen_location]).joined(separator: ", ")).font(.subheadline).foregroundStyle(.secondary)
                 Text(listing.created_at, format: .relative(presentation: .named))
                     .font(.caption).foregroundStyle(.tertiary)
             }

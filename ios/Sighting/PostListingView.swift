@@ -1,5 +1,8 @@
-import SwiftUI
+import CoreLocation
+import ImageIO
 import PhotosUI
+import SwiftUI
+import UniformTypeIdentifiers
 
 struct PostListingView: View {
     @Environment(ListingStore.self) private var store
@@ -13,7 +16,9 @@ struct PostListingView: View {
     @State private var tagNumber = ""
     @State private var reward = ""
     @State private var sex = ""
-    @State private var lastSeenAt = ""
+    @State private var lastSeenAt = Date()
+    @State private var finding = false
+    @State private var photoTrouble = false
     @State private var lastSeenLocation = ""
     @State private var contactPhone = ""
     @State private var contactEmail = ""
@@ -39,18 +44,20 @@ struct PostListingView: View {
                     TextField("Species or breed", text: $species)
                     TextField("Color / markings", text: $color)
                     TextField("Ear tattoo / tag / chip #", text: $tagNumber)
-                    TextField("Sex (male / female)", text: $sex)
+                    Picker("Sex", selection: $sex) { Text("Not sure").tag(""); Text("Male").tag("Male"); Text("Female").tag("Female") }
                     TextField("Reward (optional)", text: $reward)
                     TextField("Notes", text: $details, axis: .vertical)
                 }
 
                 Section("Where") {
                     TextField(type == .lost ? "Last seen location" : "Where you found them", text: $lastSeenLocation)
-                    TextField("Date (YYYY-MM-DD)", text: $lastSeenAt)
+                    Button(finding ? "Finding you" : "Use my location", systemImage: "location") { Task { await useMyLocation() } }.disabled(finding)
+                    DatePicker("Date", selection: $lastSeenAt, in: ...Date(), displayedComponents: .date)
                 }
 
                 Section("Photo") {
                     PhotosPicker("Choose a photo", selection: $photoItem, matching: .images)
+                    if photoTrouble { Text("That photo could not be read. Try another one.").font(.caption).foregroundStyle(.red) }
                     if let photoData, let image = PlatformImage(data: photoData) {
                         image.resizable().scaledToFit().frame(maxHeight: 180)
                     }
@@ -66,7 +73,11 @@ struct PostListingView: View {
             .formStyle(.grouped)
             .navigationTitle("New Listing")
             .onChange(of: photoItem) { _, item in
-                Task { photoData = try? await item?.loadTransferable(type: Data.self) }
+                Task {
+                    let raw = try? await item?.loadTransferable(type: Data.self)
+                    photoData = raw.flatMap(shrunk)
+                    photoTrouble = item != nil && photoData == nil
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -81,6 +92,15 @@ struct PostListingView: View {
             .frame(minWidth: 480, minHeight: 560)
             #endif
         }
+    }
+
+    /// Fills in the street and town, which you can still change. The post says only what the field says.
+    private func useMyLocation() async {
+        finding = true; defer { finding = false }
+        guard await store.findMe(), let here = store.here else { store.errorMessage = "Allow Location for Sighting in Settings, then try again."; return }
+        let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: here.latitude, longitude: here.longitude)).first
+        let words = [p?.thoroughfare, p?.locality, p?.administrativeArea].compactMap { $0 }
+        if !words.isEmpty { lastSeenLocation = words.joined(separator: ", ") }
     }
 
     private func submit() async {
@@ -104,7 +124,7 @@ struct PostListingView: View {
             photo_url: photoURL,
             reward: reward.nilIfBlank,
             sex: sex.nilIfBlank,
-            last_seen_at: lastSeenAt.nilIfBlank,
+            last_seen_at: lastSeenAt.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()),
             lat: spot?.latitude,
             lng: spot?.longitude
         ))
@@ -117,6 +137,16 @@ extension String {
         let trimmed = trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
     }
+}
+
+/// A JPEG no more than 1600 points a side. The iPhone's own format does not open in most browsers, and where a photo was taken stays out of it.
+func shrunk(_ data: Data) -> Data? {
+    guard let src = CGImageSourceCreateWithData(data as CFData, nil),
+          let img = CGImageSourceCreateThumbnailAtIndex(src, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: 1600] as CFDictionary) else { return nil }
+    let out = NSMutableData()
+    guard let to = CGImageDestinationCreateWithData(out, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+    CGImageDestinationAddImage(to, img, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
+    return CGImageDestinationFinalize(to) ? out as Data : nil
 }
 
 /// SwiftUI has no cross-platform `Image(data:)`.

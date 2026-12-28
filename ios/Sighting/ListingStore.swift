@@ -97,7 +97,7 @@ final class ListingStore {
     var kinds: [String] { Array(Set(listings.map(\.kind).filter { !$0.isEmpty })).sorted() }
 
     /// Board tab, species, a free-text query over the searchable fields, then the sort.
-    func visible(board: Board, kind: String?, query: String, byLastSeen: Bool) -> [Listing] {
+    func visible(board: Board, kind: String?, query: String, order: Order) -> [Listing] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
         let shown = listings.filter { l in
             if isHidden(l) { return false }
@@ -109,10 +109,39 @@ final class ListingStore {
                 .compactMap { $0?.lowercased() }
                 .contains { $0.contains(q) }
         }
-        return byLastSeen ? shown.sorted { $0.lastSeen > $1.lastSeen } : shown
+        switch order {
+        case .newest: return shown
+        case .lastSeen: return shown.sorted { $0.lastSeen > $1.lastSeen }
+        case .nearest:
+            // Posts with no known place go last, newest first as they came.
+            return shown.enumerated().map { ($0.offset, $0.element, km(to: $0.element) ?? .infinity) }.sorted { ($0.2, $0.0) < ($1.2, $1.0) }.map(\.1)
+        }
     }
 
     // MARK: Places
+
+    /// Where you are, once you ask for the nearest pets. Never saved, and never sent to our server.
+    private(set) var here: CLLocationCoordinate2D?
+    private(set) var finding = false
+    private let finder = Finder()
+
+    /// Asks for the location the first time. False when it was refused or could not be found.
+    func findMe() async -> Bool {
+        if here != nil { return true }
+        finding = true; defer { finding = false }
+        here = await finder.once()?.coordinate
+        return here != nil
+    }
+
+    func km(to l: Listing) -> Double? {
+        guard let here, let at = spot(for: l) else { return nil }
+        return Spot(lat: here.latitude, lng: here.longitude).km(to: Spot(lat: at.latitude, lng: at.longitude))
+    }
+
+    /// The posts on the other side of the board that could be this pet.
+    func matches(for l: Listing) -> [Listing] {
+        Near.matches(for: l, in: listings.filter { !isHidden($0) }) { spot(for: $0).map { Spot(lat: $0.latitude, lng: $0.longitude) } }
+    }
 
     /// Places looked up from their text, for posts that never saved coordinates.
     private(set) var spots: [String: CLLocationCoordinate2D] = [:]
@@ -135,4 +164,37 @@ final class ListingStore {
         guard clean.split(separator: " ").count >= 2 else { return nil }
         return try? await CLGeocoder().geocodeAddressString(clean).first?.location?.coordinate
     }
+}
+
+enum Order: String, CaseIterable, Identifiable {
+    case newest = "Newest posts", lastSeen = "Last seen", nearest = "Nearest to me"
+    var id: String { rawValue }
+}
+
+/// One answer from the location service, asking for permission first when it has to.
+@MainActor final class Finder: NSObject, @preconcurrency CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+    private var waiting: [CheckedContinuation<CLLocation?, Never>] = []
+
+    override init() { super.init(); manager.delegate = self; manager.desiredAccuracy = kCLLocationAccuracyHundredMeters }
+
+    func once() async -> CLLocation? {
+        await withCheckedContinuation { c in
+            waiting.append(c)
+            guard waiting.count == 1 else { return }
+            switch manager.authorizationStatus {
+            case .notDetermined: manager.requestWhenInUseAuthorization()
+            case .denied, .restricted: finish(nil)
+            default: manager.requestLocation()
+            }
+        }
+    }
+    private func finish(_ l: CLLocation?) { let all = waiting; waiting = []; all.forEach { $0.resume(returning: l) } }
+
+    func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
+        guard !waiting.isEmpty else { return }
+        switch m.authorizationStatus { case .notDetermined: break; case .denied, .restricted: finish(nil); default: m.requestLocation() }
+    }
+    func locationManager(_ m: CLLocationManager, didUpdateLocations l: [CLLocation]) { finish(l.last) }
+    func locationManager(_ m: CLLocationManager, didFailWithError e: Error) { finish(nil) }
 }
