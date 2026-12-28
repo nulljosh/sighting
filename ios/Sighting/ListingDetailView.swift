@@ -8,6 +8,7 @@ struct ListingDetailView: View {
     let listing: Listing
     var open: (Listing) -> Void = { _ in }
     @State private var poster: URL?
+    @State private var confirming = false
 
     private var current: Listing {
         store.listings.first { $0.id == listing.id } ?? listing
@@ -18,7 +19,8 @@ struct ListingDetailView: View {
             VStack(alignment: .leading, spacing: 16) {
                 if let url = current.photo_url.flatMap(URL.init(string:)) {
                     AsyncImage(url: url) { $0.resizable().scaledToFit() } placeholder: { Color.gray.opacity(0.15) }
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                        .accessibilityLabel("Photo of \(current.title)")
                 }
 
                 HStack {
@@ -38,7 +40,7 @@ struct ListingDetailView: View {
                     row("Sex", current.sex)
                     row("Reward", current.reward)
                     row("Last seen", current.last_seen_location)
-                    row("Last seen date", current.last_seen_at)
+                    row("Last seen date", current.lastSeenText)
                     row("Notes", current.description)
                 }
 
@@ -55,10 +57,12 @@ struct ListingDetailView: View {
                 matches
 
                 if current.status == .active && (store.token(for: current) != nil || account.isSignedIn) {
-                    Button("Mark reunited") {
-                        Task { await store.resolve(current) }
-                    }
-                    .buttonStyle(.borderedProminent)
+                    Button("Mark reunited") { confirming = true }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .confirmationDialog("Is \(current.title) home?", isPresented: $confirming, titleVisibility: .visible) {
+                            Button("Mark reunited") { Task { await store.resolve(current) } }
+                        } message: { Text("The post moves to Reunited and people stop looking.") }
                 }
             }
             .padding()
@@ -115,10 +119,18 @@ struct ListingDetailView: View {
                 Link(destination: url) { Label(phone, systemImage: "phone.fill") }
             }
             if let email = current.contact_email, !email.isEmpty,
-               let url = URL(string: "mailto:\(email)?subject=Sighting:%20\(current.title)") {
+               let url = mail(to: email) {
                 Link(destination: url) { Label(email, systemImage: "envelope.fill") }
             }
         }
+    }
+
+    /// Built from parts, so an address or a name a stranger typed can't add recipients or text of its own.
+    private func mail(to address: String) -> URL? {
+        var c = URLComponents()
+        c.scheme = "mailto"; c.path = address
+        c.queryItems = [.init(name: "subject", value: "Sighting: \(current.title)")]
+        return c.url
     }
 
     @ViewBuilder

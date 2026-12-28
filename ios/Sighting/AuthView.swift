@@ -6,13 +6,14 @@ import SwiftUI
 struct AuthBar: View {
     @State private var account = Account.shared
     @State private var showingSheet = false
+    @State private var confirming = false
 
     var body: some View {
         Group {
             if let email = account.email {
                 Menu(email) {
                     Button("Log out", role: .destructive) { account.signOut() }
-                    Button("Delete account", role: .destructive) { Task { await account.deleteAccount() } }
+                    Button("Delete account", role: .destructive) { confirming = true }
                 }
                 .font(.caption)
             } else {
@@ -21,11 +22,18 @@ struct AuthBar: View {
             }
         }
         .sheet(isPresented: $showingSheet) { AuthSheet() }
+        .confirmationDialog("Delete your account?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Delete account", role: .destructive) { Task { await account.deleteAccount() } }
+        } message: {
+            Text("This deletes your pet posts and their photos. The same login works in our other apps, so it goes there too. It can't be undone.")
+        }
+        .alert("That didn't work", isPresented: Binding { !showingSheet && account.error != nil } set: { if !$0 { account.error = nil } }) { Button("OK") {} } message: { Text(account.error ?? "") }
     }
 }
 
 private struct AuthSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
     @State private var account = Account.shared
 
     @State private var email = ""
@@ -61,7 +69,8 @@ private struct AuthSheet: View {
                     SignInWithAppleButton(.signIn) { account.prepare($0) } onCompletion: { result in
                         Task { if await account.finish(result) { dismiss() } }
                     }
-                    .signInWithAppleButtonStyle(.black)
+                    .signInWithAppleButtonStyle(scheme == .dark ? .white : .black)
+                    .id(scheme) // the button keeps its first style otherwise
                     .frame(height: 44)
                 }
             }
@@ -69,7 +78,7 @@ private struct AuthSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(submitting ? "..." : (isRegister ? "Register" : "Log in")) { Task { await submit() } }
+                    Button(submitting ? "One moment" : (isRegister ? "Register" : "Log in")) { Task { await submit() } }
                         .disabled(submitting || email.isEmpty || password.isEmpty)
                 }
             }

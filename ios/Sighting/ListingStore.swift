@@ -40,11 +40,20 @@ final class ListingStore {
         defer { loading = false }
         do {
             let data = try await account.call("GET", "/rest/listings?select=*&order=created_at.desc&limit=500")
-            listings = try JSONDecoder.api.decode([Listing].self, from: data)
+            listings = try Self.readable(data)
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Anyone can post, so one row the app can't read is skipped. It must never take the whole board down.
+    nonisolated static func readable(_ data: Data) throws -> [Listing] {
+        struct Maybe: Decodable {
+            let listing: Listing?
+            init(from d: Decoder) { listing = try? Listing(from: d) }
+        }
+        return try JSONDecoder.api.decode([Maybe].self, from: data).compactMap(\.listing)
     }
 
     func post(_ new: NewListing) async -> Bool {

@@ -1,8 +1,8 @@
 <img src="icon.svg" width="80" style="border-radius:18px">
 
-Formerly Homeward and Sighting.
+Formerly Homeward.
 
-![version](https://img.shields.io/badge/version-v0.1.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-v0.5.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 **Live:** https://sighting.jaybulb.com
 

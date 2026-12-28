@@ -17,6 +17,8 @@ App Store: ASC 6829546358 (iOS, iPad and Mac, 1.0 submitted 2026-11-01; ship by 
 - `ios/Sighting/AuthView.swift`: iOS/macOS auth (single target, `supportedDestinations: [iOS, macOS]`): email and password, Apple (bundle id must be in jaybulb-api `APPLE_AUDIENCES`), password reset, account deletion. Google sign-in is web only for now. URL scheme stays `homeward`
 
 ## Conventions
+- Anyone can post, so treat every listing field as hostile. The iOS app skips a row it cannot read (`ListingStore.readable`) instead of failing the whole board.
+- The iOS app signs out only when the server rejects the refresh token, never because the phone is offline.
 - No server-side API routes; both clients (web, iOS) talk to jaybulb-api directly.
 - Listing mutations always go through the `update_listing` RPC, never a direct table update, since RLS blocks direct updates by design (token check lives in the function).
 - This repo's Next.js version (16.2.9) has breaking changes from training-data Next.js, check `node_modules/next/dist/docs/` before assuming an API exists.

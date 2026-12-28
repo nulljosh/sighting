@@ -39,7 +39,9 @@ struct Listing: Codable, Identifiable, Hashable {
     /// Only present on the row returned by your own insert; nil for other people's listings.
     var edit_token: UUID?
 
-    var title: String { pet_name ?? species }
+    var title: String { pet_name.flatMap(\.nilIfBlank) ?? species }
+    /// "Dec 4, 2026", or whatever was typed when it is not a date.
+    var lastSeenText: String? { last_seen_at.map { (try? Date($0, strategy: .iso8601.year().month().day()))?.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, timeZone: .gmt)) ?? $0 } }
     var kind: String { species.trimmingCharacters(in: .whitespaces).lowercased() }
     var shareURL: URL { URL(string: "https://sighting.jaybulb.com/listing?id=\(id.uuidString.lowercased())")! }
     var lastSeen: Date { last_seen_at.flatMap { try? Date($0, strategy: .iso8601.year().month().day()) } ?? created_at }
@@ -64,4 +66,11 @@ struct NewListing: Encodable {
     let last_seen_at: String?
     var lat: Double? = nil
     var lng: Double? = nil
+}
+
+extension String {
+    var nilIfBlank: String? {
+        let trimmed = trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
 }

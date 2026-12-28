@@ -30,16 +30,16 @@ final class Account {
     private struct Failure: Decodable { let error: String? }
 
     /// One request to jaybulb-api. `body` is JSON, or raw bytes with their content type.
-    func call(_ method: String, _ path: String, json: Any? = nil, raw: (Data, String)? = nil, authed: Bool = false) async throws -> Data {
+    func call(_ method: String, _ path: String, json: Any? = nil, raw: (Data, String)? = nil, authed: Bool = false, token: String? = nil, retried: Bool = false) async throws -> Data {
         var r = URLRequest(url: URL(string: Self.api + path)!)
         r.httpMethod = method
         if let json { r.httpBody = try JSONSerialization.data(withJSONObject: json); r.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         if let raw { r.httpBody = raw.0; r.setValue(raw.1, forHTTPHeaderField: "Content-Type") }
-        if authed, let access { r.setValue("Bearer \(access)", forHTTPHeaderField: "Authorization") }
+        if authed, let access = token ?? access { r.setValue("Bearer \(access)", forHTTPHeaderField: "Authorization") }
         let (data, res) = try await URLSession.shared.data(for: r)
         let code = (res as? HTTPURLResponse)?.statusCode ?? 0
         // Access tokens last an hour; refresh once and retry before giving up.
-        if code == 401, authed, access != nil, await refresh() { return try await call(method, path, json: json, raw: raw, authed: true) }
+        if code == 401, authed, !retried, token == nil, access != nil, await refresh() { return try await call(method, path, json: json, raw: raw, authed: true, retried: true) }
         guard code < 300 else {
             throw NSError(domain: "Sighting", code: code, userInfo: [NSLocalizedDescriptionKey: (try? JSONDecoder().decode(Failure.self, from: data))?.error ?? "Something went wrong"])
         }
@@ -53,13 +53,28 @@ final class Account {
         email = s.user.email ?? "Signed in"
     }
 
+    private var refreshing: Task<Bool, Never>?
+
+    /// One refresh at a time: the server swaps the token on each use, so a second one alongside would sign you out.
     private func refresh() async -> Bool {
+        if let refreshing { return await refreshing.value }
+        let t = Task { await swapToken() }
+        refreshing = t
+        defer { refreshing = nil }
+        return await t.value
+    }
+
+    private func swapToken() async -> Bool {
         guard let token = Self.keychain() else { return false }
-        guard let d = try? await call("POST", "/auth/token?grant_type=refresh_token", json: ["refresh_token": token]), (try? start(d)) != nil else {
-            Self.keychain(set: nil); email = nil; access = nil
+        do {
+            try start(await call("POST", "/auth/token?grant_type=refresh_token", json: ["refresh_token": token]))
+            return true
+        } catch {
+            // Only the server saying no ends the session. Being offline, or the server being down, does not.
+            let e = error as NSError
+            if e.domain == "Sighting", [400, 401, 403].contains(e.code) { Self.keychain(set: nil); email = nil; access = nil }
             return false
         }
-        return true
     }
 
     private func run(_ work: @escaping () async throws -> Void) async -> Bool {
@@ -111,8 +126,8 @@ final class Account {
     // MARK: Account
 
     func signOut() {
-        let had = access != nil
-        Task { if had { _ = try? await call("POST", "/auth/logout", authed: true) } }
+        // Held here, because by the time the request goes out `access` is already empty.
+        if let old = access { Task { _ = try? await call("POST", "/auth/logout", authed: true, token: old) } }
         email = nil; access = nil
         Self.keychain(set: nil)
     }

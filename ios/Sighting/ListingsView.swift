@@ -41,10 +41,14 @@ struct ListingsView: View {
             .alert("Sighting can't see where you are", isPresented: $lostMe) { Button("OK") {} } message: { Text("Allow Location for Sighting in Settings, then try again. Others only see what you post.") }
             .refreshable { await store.load() }
             .overlay {
-                if store.listings.isEmpty && !store.loading {
+                if store.listings.isEmpty && store.loading {
+                    ProgressView("Loading the board")
+                } else if store.listings.isEmpty {
                     ContentUnavailableView("No listings yet", systemImage: "pawprint", description: Text("Post a lost or found pet to start the board."))
-                } else if listings.isEmpty {
+                } else if listings.isEmpty && !query.isEmpty {
                     ContentUnavailableView.search(text: query)
+                } else if listings.isEmpty {
+                    ContentUnavailableView("Nothing here right now", systemImage: "pawprint", description: Text("Try another tab or filter."))
                 }
             }
             .toolbar {
@@ -80,11 +84,7 @@ struct ListingsView: View {
         // -shotSelect YES opens the newest post, for store screenshots.
         .onChange(of: store.listings.count) { if selection == nil && UserDefaults.standard.bool(forKey: "shotSelect") { selection = listings.first } }
         .onChange(of: store.hidden) { if let s = selection, store.isHidden(s) { selection = nil } }
-        .alert("Something went wrong", isPresented: .constant(store.errorMessage != nil)) {
-            Button("OK") { store.errorMessage = nil }
-        } message: {
-            Text(store.errorMessage ?? "")
-        }
+        .storeAlert(store, when: !showingPost)
     }
 
     /// Every listing with a place, pinned; a pin opens the listing like a row does.
@@ -95,7 +95,7 @@ struct ListingsView: View {
                     Annotation(l.title, coordinate: at) {
                         Button { selection = l } label: { Pin(listing: l) }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("\(l.title), \(l.last_seen_location)")
+                            .accessibilityLabel("\(l.type.label): \(l.title), \(l.last_seen_location)")
                     }
                 }
             }
@@ -118,13 +118,24 @@ struct ListingsView: View {
     }
 }
 
+extension View {
+    /// The store's error, on whichever screen is in front: an alert behind a sheet never shows.
+    func storeAlert(_ store: ListingStore, when front: Bool = true) -> some View {
+        alert("Something went wrong", isPresented: Binding { front && store.errorMessage != nil } set: { if !$0 { store.errorMessage = nil } }) { Button("OK") {} } message: { Text(store.errorMessage ?? "") }
+    }
+}
+
+/// Lost, found and reunited differ by shape as well as colour.
 struct Pin: View {
     let listing: Listing
     var body: some View {
         Circle()
             .fill(listing.status == .resolved ? Color.primary : listing.type == .lost ? Color.red : Color.green)
-            .frame(width: 18, height: 18)
-            .overlay(Circle().stroke(.white, lineWidth: 3))
+            .frame(width: 26, height: 26)
+            .overlay(Image(systemName: listing.status == .resolved ? "checkmark" : listing.type == .lost ? "questionmark" : "pawprint.fill").font(.caption.bold()).foregroundStyle(listing.status == .resolved ? AnyShapeStyle(.background) : AnyShapeStyle(.white)))
+            .overlay(Circle().stroke(.white, lineWidth: 2))
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
 }
 
@@ -152,6 +163,7 @@ struct ListingRow: View {
             }
         }
         .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -181,5 +193,6 @@ struct Thumbnail: View {
         .frame(width: 52, height: 52)
         .background(.quaternary)
         .clipShape(RoundedRectangle(cornerRadius: 8))
+        .accessibilityHidden(true)
     }
 }

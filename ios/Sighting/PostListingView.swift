@@ -27,8 +27,8 @@ struct PostListingView: View {
     @State private var submitting = false
 
     private var canSubmit: Bool {
-        !submitting && !species.isEmpty && !lastSeenLocation.isEmpty
-            && !(contactPhone.isEmpty && contactEmail.isEmpty)
+        !submitting && species.nilIfBlank != nil && lastSeenLocation.nilIfBlank != nil
+            && (contactPhone.nilIfBlank != nil || contactEmail.nilIfBlank != nil)
     }
 
     var body: some View {
@@ -65,7 +65,17 @@ struct PostListingView: View {
 
                 Section("Contact") {
                     TextField("Phone", text: $contactPhone)
+                        .textContentType(.telephoneNumber)
+                        #if os(iOS)
+                        .keyboardType(.phonePad)
+                        #endif
                     TextField("Email", text: $contactEmail)
+                        .textContentType(.emailAddress)
+                        #if os(iOS)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        #endif
+                        .autocorrectionDisabled()
                     Text("At least one contact method is required.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -88,6 +98,7 @@ struct PostListingView: View {
                         .disabled(!canSubmit)
                 }
             }
+            .storeAlert(store)
             #if os(macOS)
             .frame(minWidth: 480, minHeight: 560)
             #endif
@@ -108,7 +119,10 @@ struct PostListingView: View {
         defer { submitting = false }
 
         var photoURL: String?
-        if let photoData { photoURL = await store.uploadPhoto(photoData) }
+        if let photoData {
+            photoURL = await store.uploadPhoto(photoData)
+            if photoURL == nil { return } // the alert says why; posting without the photo would lose it quietly
+        }
 
         let spot = await ListingStore.geocode(lastSeenLocation)
         let ok = await store.post(NewListing(
@@ -129,13 +143,6 @@ struct PostListingView: View {
             lng: spot?.longitude
         ))
         if ok { dismiss() }
-    }
-}
-
-extension String {
-    var nilIfBlank: String? {
-        let trimmed = trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : trimmed
     }
 }
 
