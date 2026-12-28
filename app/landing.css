@@ -106,3 +106,6 @@
 @media (max-width:860px){.lp .pets{grid-template-columns:1fr 1fr;gap:var(--s24) var(--s12)}}
 .lp .tile .paper{padding-top:var(--s32)}
 .lp .tile .paper img{border-radius:4px 4px 0 0;box-shadow:0 24px 48px -16px var(--shadow),0 0 0 1px color-mix(in srgb,var(--fg) 10%,transparent)}
+
+/* the Joshua Tree hero: words on the left, the painting all round */
+@media (min-width:901px){.lp .hero-card{align-items:flex-start;text-align:left;min-height:min(100svh,900px);padding-inline:4%}.lp .hero-card h1,.lp .hero-card .lead{margin-inline:0;text-align:left}.lp .hero-card .cta{justify-content:flex-start}}

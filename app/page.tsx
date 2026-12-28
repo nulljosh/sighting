@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { spark, Listing } from "@/lib/spark";
+import Script from "next/script";
 import "./landing.css";
 
 // The house landing, after joshuatree.jaybulb.com and jaybulb.com: a pill nav, one painted hero card, the live board,
@@ -35,14 +36,18 @@ export default function Landing() {
 
   return (
     <div className="lp" id="top">
-      <header className="pill-nav">
+      {/* eslint-disable-next-line @next/next/no-css-tags */}
+      <link rel="stylesheet" href="/jf.css" />
+      <Script src="/jf.js" strategy="afterInteractive" />
+      <nav className="jn" aria-label="Sighting">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <a className="brand" href="#top"><img src="/icon.svg" alt="" width={24} height={24} />Sighting</a>
-        <Link className="mid" href="/board">Board</Link>
-        <a className="mid" href="#how">How it works</a>
-        <a className="mid" href={MAC}>Mac app</a>
-        <Link className="go" href="/post">Post a pet</Link>
-      </header>
+        <a className="jn-brand" href="#top"><img src="/icon.svg" alt="" width={18} height={18} />Sighting</a>
+        <Link className="jn-mid" href="/board">Board</Link>
+        <a className="jn-mid" href="#how">How it works</a>
+        <a className="jn-mid" href="#specs">Specs</a>
+        <a className="jn-mid" href={MAC}>Mac app</a>
+        <span className="jn-end"><Link className="jn-cta" href="/post">Post a pet</Link><time /></span>
+      </nav>
 
       <main>
         <section className="hero-card">
@@ -135,25 +140,16 @@ export default function Landing() {
             </article>
           </div>
         </section>
+        <section className="jf-specs" id="specs"><h2>Tech specs</h2><dl><div><dt>Runs on</dt><dd>The web and the Mac</dd></div><div><dt>Posts</dt><dd>Lost or found, with a photo, a place and a number</dd></div><div><dt>Finds</dt><dd>Search by name, species, colour or street, or on the map</dd></div><div><dt>Alerts</dt><dd>An email when a pet is posted near you</dd></div><div><dt>Account</dt><dd>Optional. A private link closes your post</dd></div><div><dt>Price</dt><dd>Free, no ads</dd></div><div><dt>Source</dt><dd><a href="https://github.com/nulljosh/sighting">Open on GitHub</a>, MIT</dd></div></dl></section>
       </main>
 
-      <footer className="close">
-        <div>
-          <h2>Seen someone’s cat?</h2>
-          <p>Take a photo, say where you are, and post it. Their person is looking.</p>
-        </div>
-        <div className="cta">
-          <Link className="btn" href="/post">Post a pet</Link>
-          <Link className="btn" href="/board">Open the board</Link>
-        </div>
-        <nav className="links" aria-label="Footer">
-          <a href="/privacy.html">Privacy</a>
-          <a href="https://github.com/nulljosh/sighting">Source</a>
-          <a href="mailto:info@jaybulb.com?subject=Sighting">Feedback</a>
-          <a href="https://jaybulb.com">More apps</a>
-          <span>© 2026 Joshua Trommel. Made in Langley, BC.</span>
-        </nav>
-      </footer>
+      {/* eslint-disable-next-line @next/next/no-img-element, @next/next/no-html-link-for-pages */}
+      <footer className="jf">
+  <div className="jf-top"><img src="/icon.svg" alt="" width={72} height={72} /><div><h2>Seen someone’s cat?</h2><p>Take a photo, say where you are, and post it. Their person is looking.</p></div></div>
+  <nav className="jf-dir" aria-label="Footer"><div><h3>Use it</h3><ul><li><a href="/post">Post a pet</a></li><li><a href="/board">Open the board</a></li><li><a href="https://apps.apple.com/app/id6829546358">Mac app</a></li></ul></div><div><h3>Project</h3><ul><li><a href="https://github.com/nulljosh/sighting">Source</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="#how">How it works</a></li></ul></div><div><h3>More</h3><ul><li><a href="https://jaybulb.com">More apps</a></li><li><a href="mailto:info@jaybulb.com?subject=Sighting">Feedback</a></li><li><a href="#top">Back to top</a></li></ul></div></nav>
+  <div className="jf-bar"><p>Sighting &middot; MIT &middot; &copy; 2026 Joshua Trommel &middot; Made with <span className="jf-heart">&hearts;</span> in Langley, BC</p></div>
+  <div className="jf-scene" data-mark="/mark.svg" aria-hidden="true"><canvas></canvas></div>
+</footer>
     </div>
   );
 }
