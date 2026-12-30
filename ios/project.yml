@@ -7,6 +7,21 @@ options:
     iOS: "17.0"
     macOS: "14.0"
 targets:
+  WatchTour:
+    type: bundle.ui-testing
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources: [../watch-tour]
+    dependencies:
+      - target: SightingWatch
+    settings:
+      base:
+        SWIFT_VERSION: "5.9"
+        PRODUCT_BUNDLE_IDENTIFIER: com.jaybulb.watchtour.sighting
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: SightingWatch
+    scheme:
+      testTargets: [WatchTour]
   # The watch app, inside the iPhone app: the lost and found board.
   SightingWatch:
     type: application
